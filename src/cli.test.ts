@@ -220,3 +220,28 @@ describe('scan CLI', () => {
     assert.equal(result.stdout, '');
   });
 });
+
+describe('local source CLI', () => {
+  it('should reinstall an outdated local skill from its source folder without network requests', async (t) => {
+    const installed = [file('SKILL.md', '---\nname: demo\n---\nv1')];
+    const { run, record, cwd } = await fixture(t, {
+      version: 1, skills: { demo: { source: 'vendor/skills', sourceType: 'local', computedHash: folderHash(installed) } },
+    });
+    await writeSkillFiles(cwd, '.agents/skills/demo', installed);
+    await writeSkillFiles(cwd, 'vendor/skills/demo', [file('SKILL.md', '---\nname: demo\n---\nv2')]);
+    await writeFile(join(cwd, 'preload.mjs'), `
+      globalThis.fetch = () => { throw new Error('network disabled'); };
+    `, { flag: 'a' });
+
+    const check = run('--json');
+    const [report] = JSON.parse(check.stdout) as SkillReport[];
+    assert.equal(check.status, 0, check.stderr);
+    assert.equal(report?.status, 'outdated');
+    assert.equal(report?.installSource, './vendor/skills');
+
+    run('-u');
+    const { args, cwd: installCwd } = JSON.parse(await readFile(record, 'utf8')) as { args: string[]; cwd: string };
+    assert.deepEqual(args.slice(2), ['add', './vendor/skills', '--skill', 'demo', '-y']);
+    assert.equal(installCwd, cwd);
+  });
+});

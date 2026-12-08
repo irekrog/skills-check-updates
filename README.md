@@ -1,6 +1,6 @@
 # 🔄 skills-check-updates
 
-`npm-check-updates` for agent skills. Reads the `skills-lock.json` written by the [`skills`](https://github.com/vercel-labs/skills) CLI, compares every skill with its GitHub source and reports what changed - without touching anything unless you ask.
+`npm-check-updates` for agent skills. Reads the `skills-lock.json` written by the [`skills`](https://github.com/vercel-labs/skills) CLI, compares every skill with its GitHub or local folder source and reports what changed - without touching anything unless you ask.
 
 [![Demo: check for skill updates, inspect changes, and update while preserving local edits](docs/demo/skills-check-updates.gif)](https://github.com/irekrog/skills-check-updates/blob/main/docs/demo/skills-check-updates.mp4)
 
@@ -195,11 +195,21 @@ The installed version must be among the last 20 commits that touched the skill f
 - `-u` runs `npx skills@1.7.2 add <source>/<folder> --skill <name> -y` per skill for a version 1 lock and `npx skills@1.8.1 add ...` for a version 2 lock, the same command `npx skills update` uses, so skills land in the same agent folders and the lock is updated by the official CLI in its own format. The versions are pinned to the ones whose hashing and naming rules scu mirrors, and are bumped deliberately after checking a new release. For a merged skill the merged files then replace the installer's copy, and the new upstream version in the lock becomes the base of the next merge.
 - The installer downloads the skill again, so after each install scu checks that the lock records the version it checked. If upstream changed in between, the skill's previous files and the lock are restored and the update is skipped - `--min-age` and merges never apply to a version scu has not seen. Skills that were not installed have no previous version and are not checked.
 
+### Local sources
+
+Skills installed from a folder on disk (`sourceType: "local"`, for example by `npx skills add ./path` or by tools such as `argent init` that copy skills out of an npm package) are checked against that folder, with no network requests. `source` is resolved against the project folder, and the skill is looked up in the folder of its `skillPath`, in a subfolder named after the skill, or in the source folder itself.
+
+- The same statuses apply: the folder's current hash is compared with the lock's `computedHash` and the installed copy.
+- When the folder no longer exists - for example a global npm package installed under a Node version that was removed - the skill is reported as not found, with the path scu looked in.
+- `-u` runs `npx skills add <source> --skill <name> -y` with the path from the lock. Local folders keep no earlier versions, so local edits cannot be merged: a skill with local changes and an update is skipped unless you pass `--force`.
+- `--min-age` does not hold back local updates, because a folder has no commit dates, and `--details` shows versions and changed files but no commits.
+- The lock stores the path relative to the project, so it points at your machine's folder. To pick up a new version of a packaged skill, update the package first, then run scu.
+
 GitHub requests use `GITHUB_TOKEN`, `GH_TOKEN` or `gh auth token` when available; without a token the API allows 60 requests per hour.
 
 ## Limitations
 
-- GitHub sources only (`sourceType: "github"`). Other sources are reported as unsupported.
+- GitHub and local folder sources only (`sourceType: "github"` and `"local"`). Other sources are reported as unsupported.
 - Project lock only (`skills-lock.json`), not the global `~/.agents/.skill-lock.json`.
 - Skill names must start with an ASCII letter or digit and contain only ASCII letters, digits, spaces, dots, underscores, colons or hyphens. Installed folders use the same name normalization as the `skills` CLI.
 - `.agents`, `.claude` and their `skills` folders must be real directories inside the project. Individual skill symlinks are accepted when they resolve inside the project.

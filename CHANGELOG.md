@@ -2,6 +2,12 @@
 
 Release history for `skills-check-updates`.
 
+## [Unreleased]
+
+### Added
+
+- Check skills installed from a local folder (`sourceType: "local"`), such as the skills `argent init` copies from its npm package, without network requests. They were reported as an unsupported source. A folder that no longer exists is reported as not found, and `-u` reinstalls from the path in the lock.
+
 ## [0.4.1] - 2026-11-16
 
 ### Fixed
@@ -77,6 +83,7 @@ Initial public release.
 - Match installed directory names to the `skills` CLI's name normalization so local edits and age holds are recognized for names such as `My Skill`.
 - Keep `--json --upgrade` output valid JSON by sending upgrade messages to stderr.
 
+[Unreleased]: https://github.com/irekrog/skills-check-updates/compare/v0.4.1...HEAD
 [0.4.1]: https://github.com/irekrog/skills-check-updates/releases/tag/v0.4.1
 [0.4.0]: https://github.com/irekrog/skills-check-updates/releases/tag/v0.4.0
 [0.3.0]: https://github.com/irekrog/skills-check-updates/releases/tag/v0.3.0
