@@ -28,7 +28,7 @@ const collectFiles = async (baseDir: string, dir: string, files: SkillFile[]): P
   );
 };
 
-const readSkillDir = async (dir: string): Promise<SkillFile[] | null> => {
+export const readSkillDir = async (dir: string): Promise<SkillFile[] | null> => {
   const files: SkillFile[] = [];
   try {
     await collectFiles(dir, dir, files);

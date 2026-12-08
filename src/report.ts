@@ -134,8 +134,8 @@ const formatDetailFields = (details: SkillDetails): string[] => {
   const hash = formatTransition(escapeTerminal(installed.hash.slice(0, SHORT_HASH_LENGTH)), escapeTerminal(latest.hash.slice(0, SHORT_HASH_LENGTH)));
 
   return [
-    field('installed', formatCommit(installed.commit)),
-    field('latest', formatCommit(latest.commit)),
+    ...(installed.commit === undefined ? [] : [field('installed', formatCommit(installed.commit))]),
+    ...(latest.commit === undefined ? [] : [field('latest', formatCommit(latest.commit))]),
     ...(commitsBehind ? [field('behind', pluralize(commitsBehind, 'commit'))] : []),
     ...(hasVersion ? [field('version', formatTransition(escapeTerminal(installed.version ?? '-'), escapeTerminal(latest.version ?? '-')))] : []),
     field('hash', hash),

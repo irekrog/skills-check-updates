@@ -1,5 +1,6 @@
 import { checkSkill, type SkillReport } from './check-skill.ts';
 import { readInstalledSkill } from './local-files.ts';
+import { checkLocalSkill } from './local-source.ts';
 import { assertSkillName } from './skill-name.ts';
 import { buildRepoUrl, getGitHubRepo } from './source.ts';
 
@@ -55,6 +56,16 @@ export const checkSkills = async ({
     const hasStalePath = !entry?.skillPath;
     if (!entry) {
       return { name, status: 'error', installSource: null, url: null, hasStalePath, message: 'not in skills-lock.json' };
+    }
+
+    if (entry.sourceType === 'local') {
+      try {
+        const localFiles = await readInstalledSkill(cwd, name);
+        return await checkLocalSkill({ cwd, name, entry, localFiles, withDetails, withMerge, scanUpdate, lockVersion: lock.version });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return { name, status: 'error', installSource: null, url: null, hasStalePath: false, message };
+      }
     }
 
     const repo = getGitHubRepo(entry);

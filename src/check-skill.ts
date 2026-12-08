@@ -33,7 +33,8 @@ export type SkillStatus =
 
 type SkillVersion = {
   hash: string;
-  commit: CommitInfo | null;
+  // Note: absent for sources without commit history, such as local folders.
+  commit?: CommitInfo | null;
   version: string | null;
 };
 
@@ -89,7 +90,7 @@ const HOLDABLE: SkillStatus[] = ['outdated', 'conflict'];
 // Note: the statuses where an update installs a new upstream version.
 const SCANNABLE: SkillStatus[] = ['outdated', 'conflict'];
 
-const resolveStatus = (matchesUpstream: boolean, isLocalClean: boolean, isUpstreamChanged: boolean): SkillStatus => {
+export const resolveStatus = (matchesUpstream: boolean, isLocalClean: boolean, isUpstreamChanged: boolean): SkillStatus => {
   if (matchesUpstream) return 'up-to-date';
   if (!isLocalClean) return isUpstreamChanged ? 'conflict' : 'modified';
   return isUpstreamChanged ? 'outdated' : 'up-to-date';
@@ -110,7 +111,7 @@ const planMerge = (base: SkillFile[], local: SkillFile[], upstream: SkillFile[])
   }
 };
 
-const readVersion = (files: SkillFile[], skillFileName: string): string | null => {
+export const readVersion = (files: SkillFile[], skillFileName: string): string | null => {
   const skillFile = files.find((file) => file.path === skillFileName);
   return skillFile ? readFrontmatterVersion(skillFile.content.toString('utf8')) : null;
 };
